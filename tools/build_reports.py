@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 E = html.escape
 coverage = json.loads((ROOT / 'coverage.json').read_text())
 checkouts = json.loads((ROOT / 'checkouts.json').read_text())
+focused_checkouts = checkouts.get('focused', [])
 metadata = {Path(x['directory']).parts[0]: x for x in checkouts['repositories']}
 with (ROOT / 'tools/project_briefs.tsv').open() as stream:
     briefs = {x['slug']: x for x in csv.DictReader(stream, delimiter='\t')}
@@ -264,12 +265,17 @@ def build_master():
 <p>The organization supports parallel products and work across hosts. Shared records connect tasks, conversations, decisions, specifications, and deliverables. The executive view shows recent results, current work, next work, and blockers.</p>
 <p><a href="generic/purpose.html">Read the full Wingman purpose →</a></p></section>'''
     stats = f'<div class="summary"><div><strong>{orchestration_count}</strong><span>Source checkouts</span></div><div><strong>24</strong><span>Common requirements</span></div><div><strong>6</strong><span>Source groups</span></div><div><strong>25</strong><span>Historical source audits</span></div></div>'
+    focused_rows = ''.join(
+        f'<tr><td>Focused source assessment</td><td><a href="{E(Path(item["directory"]).parts[0])}/index.html">'
+        f'{E(item["title"])}</a></td><td>{E(item["summary"])}</td></tr>' for item in focused_checkouts
+    )
     reading = f'''<section><h2>Choose a reading path</h2><div class="table-scroll"><table><thead><tr><th>Question</th><th>Start here</th><th>Main decision</th></tr></thead><tbody>
 <tr><td>Which repositories are in the active research?</td><td><a href="{INVENTORY_HTML}">Repository inventory</a></td><td>Compare {len(inventory)} repositories by activity and findings, then open their full assessments.</td></tr>
 <tr><td>How can agents share tasks and hand off work?</td><td><a href="task-management/index.html">Agent task management</a></td><td>Read {task_count} codebase assessments against T01–T24: ownership, dependencies, recovery, review and agent interfaces.</td></tr>
 <tr><td>How can a standing team work?</td><td><a href="paperclip/index.html">Paperclip</a>, <a href="openrig/index.html">OpenRig</a>, <a href="multica/index.html">Multica</a>, <a href="agent-swarm/index.html">Agent Swarm</a></td><td>Choose the agent, project, task, and authority model.</td></tr>
 <tr><td>How can workers execute and recover?</td><td><a href="orca/index.html">Orca</a>, <a href="codex-autorunner/index.html">CAR</a>, <a href="agent-deck/index.html">Agent Deck</a>, <a href="scion/index.html">Scion</a></td><td>Choose session, attempt, delivery, and host contracts.</td></tr>
 <tr><td>How can work reach accepted delivery?</td><td><a href="gstack/index.html">gstack</a>, <a href="gastown/index.html">Gas Town</a>, <a href="superplane/index.html">SuperPlane</a></td><td>Connect product definition to versioned verification evidence.</td></tr>
+{focused_rows}
 </tbody></table></div><p class="scope-note">These are source-study paths. They are not measured reliability rankings or deployment recommendations.</p></section>'''
     options = ''.join(f'<option value="{E(key)}">{E(label)}</option>' for key, label in GROUPS.items())
     table = f'''<section id="comparison"><h2>Compare the source assessments</h2><p>Choose a requirement group. Open a project to read the evidence and implementation limits.</p>
@@ -387,13 +393,28 @@ def build_task_management():
           '<p><a href="index.html">Return to the task comparison →</a></p><article class="technical">' + purpose + '</article>',
           'tasks', generic_contents(purpose), review_date='09 NOV 2026')
 
+def build_focused(item):
+    page = ROOT / Path(item['directory']).parent / 'index.html'
+    source = ROOT / item['assessment']
+    document = BeautifulSoup(render(source, page, 'assessment'), 'html.parser')
+    document.h2.decompose()  # The report shell supplies the page title.
+    rendered = str(document)
+    body = f'<article class="technical focused-assessment">{rendered}</article>'
+    body += f'<p><a href="{E(rel(source, page))}">Read the Markdown assessment</a></p>'
+    shell(page, item['title'], item['summary'], body, 'project',
+          generic_contents(rendered), review_date=item['review_date'])
+
+
 def main():
     for item in coverage['repositories']:
         item['report_sha256'] = hashlib.sha256((ROOT / item['report']).read_bytes()).hexdigest()
         build_project(item)
     (ROOT / 'coverage.json').write_text(json.dumps(coverage, indent=2) + '\n')
     build_master(); build_generic(); build_task_management(); build_inventory()
-    print(f'Built {orchestration_count + task_count + 8} HTML reports, including {orchestration_count} orchestration and {task_count} task assessments.')
+    for item in focused_checkouts:
+        build_focused(item)
+    print(f'Built {orchestration_count + task_count + len(focused_checkouts) + 8} HTML reports, including '
+          f'{orchestration_count} orchestration, {task_count} task, and {len(focused_checkouts)} focused assessments.')
 
 if __name__ == '__main__':
     main()

@@ -75,9 +75,23 @@ def main():
         result['assessment_sha256'] = hashlib.sha256(doc.read_bytes()).hexdigest()
         if result['assessment_sha256'] != item['report_sha256']: issues.append(f'Assessment hash mismatch: {slug}')
         repos.append(result)
+    focused = set()
+    for item in checkouts.get('focused', []):
+        repo = ROOT / item['directory']
+        slug = repo.parent.name
+        focused.add(slug)
+        if (git(repo, 'rev-parse', 'HEAD') != item['commit'] or git(repo, 'status', '--porcelain') != ''
+                or (git(repo, 'remote', 'get-url', 'origin') or '').removesuffix('.git') != item['url']):
+            issues.append(f'Focused checkout differs from its pinned source: {slug}')
+        body = (ROOT / item['assessment']).read_text()
+        rows = collections.Counter(re.findall(r'^\| ([FT]\d{2}) \| (?:Exact|Similar|Resembles|Absent|Unclear) \|', body, re.M))
+        required = {f'{family}{i:02}' for family in 'FT' for i in range(1, 25)}
+        if rows != dict.fromkeys(required, 1) or item['commit'] not in body:
+            issues.append(f'Incomplete focused benchmark or missing commit: {slug}')
     actual = {p.parent.parent.name for p in ROOT.glob('*/repo/.git')}
-    if expected != actual: issues.append(f'Checkout set differs: {sorted(expected ^ actual)}')
-    pages = [ROOT/'index.html', ROOT/INVENTORY_HTML, *[ROOT / slug / 'index.html' for slug in sorted(expected)],
+    declared = expected | focused
+    if declared != actual: issues.append(f'Checkout set differs: {sorted(declared ^ actual)}')
+    pages = [ROOT/'index.html', ROOT/INVENTORY_HTML, *[ROOT / slug / 'index.html' for slug in sorted(declared)],
              ROOT/'generic/index.html', ROOT/'generic/method.html', ROOT/'generic/purpose.html', ROOT/'generic/task-coordination.html']
     task_manifest = json.loads((ROOT / 'task-management/checkouts.json').read_text())
     if any(repo_key(item['url']) in excluded for item in task_manifest['repositories']):

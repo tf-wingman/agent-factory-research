@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Cross-harness delegation, linked execution hosts, durable workflows, and the limits of thread-based coordination."><title>T3 Code · Wingman Research</title>
+<link rel="icon" href="../assets/icons/signal-dash.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/report.css"><script defer src="../assets/report.js"></script></head>
+<body><a class="skip-link" href="#content">Skip to content</a>
+<aside id="sidebar" class="sidebar" aria-label="Research navigation">
+<a class="brand" href="../index.html"><img src="../assets/icons/signal-dash.svg" width="20" height="12" alt="">WINGMAN<span>RESEARCH</span></a>
+<p class="nav-label">Research collection</p><nav><a class="nav-link " href="../index.html">Overview</a><a class="nav-link " href="../repositories.html">Repository inventory</a><a class="nav-link " href="../generic/index.html">Architecture findings</a><a class="nav-link " href="../generic/purpose.html">Wingman purpose</a><a class="nav-link " href="../generic/method.html">Method and evidence</a><a class="nav-link " href="../task-management/index.html">Agent task management</a><a class="nav-link " href="../generic/task-coordination.html">Initial task screening</a></nav>
+<p class="nav-label">Source groups</p><nav><a class="nav-link" href="../index.html#group-standing-teams">Standing teams</a><a class="nav-link" href="../index.html#group-workbenches">Coding workspaces</a><a class="nav-link" href="../index.html#group-delivery-engines">Delivery engines</a><a class="nav-link" href="../index.html#group-workflow-layers">Workflow layers</a><a class="nav-link" href="../index.html#group-infrastructure">Infrastructure</a><a class="nav-link" href="../index.html#group-agent-harnesses">Agent runtimes</a></nav>
+<div class="sidebar-bottom"><strong>Two source studies</strong><p>49 organization snapshots.<br>9 task coordination codebases.<br>Evidence at pinned revisions.</p><a href="../README.md">Open the file guide →</a></div></aside>
+<div class="workspace"><header class="topbar"><div><button class="menu-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button><a href="../index.html">Wingman Research</a><span class="crumb">/</span><span>T3 Code</span></div><span class="topbar-note">SOURCE REVIEW · 29 NOV 2026</span></header>
+<main id="content" class="content"><div class="page-heading"><p class="eyebrow"><span></span>PERSONAL DEVELOPMENT ORGANIZATION</p><h1>T3 Code</h1><p class="subtitle">Cross-harness delegation, linked execution hosts, durable workflows, and the limits of thread-based coordination.</p></div>
+<nav class="contents" aria-label="Report contents"><strong>In this report</strong><div><a href="#assessment-decision-summary">Decision summary</a><a href="#assessment-architecture-and-authority">Architecture and authority</a><a href="#assessment-agent-coordination-and-lifecycle">Agent coordination and lifecycle</a><a href="#assessment-wingman-organization-benchmark">Wingman organization benchmark</a><a href="#assessment-shared-task-management-benchmark">Shared task-management benchmark</a><a href="#assessment-adoption-and-evidence-limits">Adoption and evidence limits</a></div></nav><article class="technical focused-assessment">
+<h2 id="assessment-decision-summary">Decision summary</h2>
+<p><strong>Fit for Wingman:</strong> A strong reference for its coding workspace and execution layer. T3 Code gives a running agent a way to launch a child with a different harness or on a linked host, collect the result, and wake the parent. Its opt-in Workflows engine adds durable steps, typed results, concurrency limits, and human decisions. Wingman would still need its shared task authority, standing roles, portfolio supervision, Telegram intake, and independent acceptance rules.</p>
+<div aria-label="Technical comparison table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">Source record</th>
+<th scope="col">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Candidate</td>
+<td>T3 Code, the agent-control product linked from Theo's homepage</td>
+</tr>
+<tr>
+<td>Homepage</td>
+<td class="url-text">https://t3.codes/</td>
+</tr>
+<tr>
+<td>Upstream</td>
+<td class="url-text">https://github.com/pingdotgg/t3code</td>
+</tr>
+<tr>
+<td>Local checkout</td>
+<td><a href="repo">t3code/repo</a></td>
+</tr>
+<tr>
+<td>Revision</td>
+<td><code>a2332bc1055e2e2aa8ff86972e18d761bc2bde69</code></td>
+</tr>
+<tr>
+<td>Commit date</td>
+<td>2026-11-28 in the committer's timezone</td>
+</tr>
+<tr>
+<td>Review date</td>
+<td>2026-11-29</td>
+</tr>
+<tr>
+<td>Source license</td>
+<td>MIT, with separate upstream trademark terms. <a href="repo/LICENSE">License</a> and <a href="repo/TRADEMARK.md">trademark terms</a>.</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Pinned source and selected test source. Candidate installation and runtime tests were outside this review.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="assessment-architecture-and-authority">Architecture and authority</h2>
+<ul>
+<li>The CLI entry resolves the executable command, and the server assembles Effect services for SQLite, authentication, projects, provider adapters, WebSocket RPC, and MCP. Web, Electron, and React Native clients share connection and domain state in <code>packages/client-runtime</code>. The server that owns a workspace runs its provider, terminal, Git, and checkpoint operations. <a href="repo/apps/server/src/bin.ts">CLI entry</a>, lines 30–49. <a href="repo/apps/server/src/server.ts">Server composition</a>, lines 424–429, 652–677, and 906–944. <a href="repo/packages/client-runtime/src/state/orchestrationV2Projection.ts">Shared projection</a>.</li>
+<li>The orchestrator decides commands. <code>EventSink</code> commits events, projections, command receipts, and outbox work in SQLite before it publishes updates. <code>EffectWorker</code> executes side effects after commit. A receipt proves that the server recorded the command. Provider work and its external side effects have their own failure and recovery paths. The client can resume from a bounded replay window or receive a current snapshot. <a href="repo/apps/server/src/orchestration-v2/EventSink.ts">EventSink</a>, lines 329–352 and 790–892. <a href="repo/apps/server/src/orchestration-v2/EffectWorker.ts">EffectWorker</a>, lines 905–1009 and 1093–1121. <a href="repo/apps/server/src/orchestration-v2/ThreadStream.ts">Thread stream</a>, lines 93–118.</li>
+<li>The durable model distinguishes project, app thread, run, attempt, provider session, provider thread, and delegated task. A provider instance selects runtime configuration. App threads carry conversation and lineage. Runs and attempts track individual executions. The task record is a parent's delegation and result. Provider-native subagents and app-owned children have distinct representations. <a href="repo/packages/contracts/src/orchestrationProject.ts">Project contract</a>, lines 8–31. <a href="repo/packages/contracts/src/orchestrationV2.ts">Run and attempt contracts</a>, lines 822–910. <a href="repo/packages/contracts/src/orchestrationV2.ts">Subagent contract</a>, lines 1038–1080. <a href="repo/apps/server/src/persistence/Migrations/055_OrchestrationV2.ts">SQLite schema</a>, lines 20–191.</li>
+<li>T3 projects bind named working directories, tracked folders, defaults, and repository identity. Issue views read and write through their tracker adapters, including standalone Linear and Jira drivers. Linking an issue stores a reference on the thread. Opening it reads live tracker state. The code examined leaves ticket ownership and issue state with the external service. <a href="repo/apps/server/src/project/ProjectService.ts">Project service</a>, lines 195–320. <a href="repo/apps/server/src/issue/IssueTrackerRegistry.ts">Issue registry</a>, lines 27–46. <a href="repo/apps/server/src/issue/IssueService.ts">Issue writes</a>, lines 745–826. <a href="repo/apps/server/src/orchestration-v2/ThreadIssueService.ts">Thread issue links</a>, lines 1–5 and 78–116.</li>
+</ul>
+<h2 id="assessment-agent-coordination-and-lifecycle">Agent coordination and lifecycle</h2>
+<ol>
+<li><strong>Intake and dispatch.</strong> A human can pick a project and start a thread, or a caller can use MCP and CLI commands to create, find, read, send to, and steer threads. A thread invoking <code>delegate_task</code> needs orchestration capability and a parent run owned by its current provider session. The service resolves the child's provider and model, checks project enablement and access modes, and uses a request key scoped to the caller's session. The child's prompt is explicit. Parent conversation history stays in the parent. <a href="repo/apps/server/src/mcp/toolkits/orchestrator/tools.ts">MCP tools</a>, lines 77–120 and 226–325. <a href="repo/apps/server/src/mcp/OrchestratorMcpService.ts">Dispatch</a>, lines 2961–3029. <a href="repo/apps/server/src/binCli.ts">CLI wiring</a>, lines 72–124.</li>
+<li><strong>Local children.</strong> The server derives task, child-thread, message, and timeline IDs from the command ID. The child has its own run and provider session and can use a different harness. Local children share the parent's checkout by default. Worktree isolation starts from a resolvable committed base, so it excludes uncommitted parent edits. Parallel children on the shared checkout can modify the same files. Worktrees isolate working files, while merge and integration remain explicit work. <a href="repo/packages/contracts/src/orchestratorMcp.ts">Delegation contract</a>, lines 159–203. <a href="repo/apps/server/src/mcp/OrchestratorMcpService.ts">Workspace preparation</a>, lines 3030–3092. <a href="repo/apps/server/src/orchestration-v2/Orchestrator.ts">Local decision</a>, lines 10187–10310.</li>
+<li><strong>Result and human questions.</strong> The parent can wait for a bounded period, poll by task ID, or leave a child running and receive a completion wake. A wait timeout leaves the child running. The delegated-question reactor can wake a local parent to handle a child question. A workflow can also pause on a typed human question and retain the answer. The parent receives a child result and can plan further work. This delivery path has no mandatory independent artifact reviewer. <a href="repo/packages/contracts/src/orchestratorMcp.ts">Wait and question contract</a>, lines 189–255. <a href="repo/apps/server/src/orchestration-v2/DelegatedTaskQuestionReactor.ts">Question reactor</a>, lines 35–92 and 138–227. <a href="repo/apps/server/src/orchestration-v2/Orchestrator.ts">Completion planning</a>, lines 15236–15381 and 15975–16050. <a href="repo/apps/server/src/workflows/workflow.ts">Workflow waits</a>, lines 481–634.</li>
+<li><strong>Permission and execution.</strong> RPC methods declare scopes. MCP checks the caller, target, link origin, and allowed runtime and interaction modes. The provider adapter starts or resumes the provider turn and ingests its events into the thread. Effective isolation depends on the selected harness and runtime mode. A full-access agent can act with the environment account's access, so a project record alone supplies no OS boundary. <a href="repo/apps/server/src/auth/RpcAuthorization.ts">RPC authorization</a>, lines 45–160 and 349–382. <a href="repo/apps/server/src/mcp/McpToolAccess.ts">MCP authorization</a>, lines 217–304 and 349–380. <a href="repo/apps/server/src/orchestration-v2/ProviderTurnStartService.ts">Provider turn start</a>, lines 669–815 and 2456–2497. <a href="repo/SECURITY.md">Upstream security policy</a>.</li>
+<li><strong>Recovery and retirement.</strong> Startup reconciles provider runtime state and delegated tasks. The outbox persists retry timing and retires effects tied to a lost process when appropriate. A provider turn can end before checkpoint capture and other settlement work finish. Thread management exposes interruption, stop, archive, and deletion paths. A stopped or ended run remains inspectable through its recorded history. <a href="repo/apps/server/src/serverRuntimeStartup.ts">Startup ordering</a>, lines 439–449 and 544–578. <a href="repo/apps/server/src/orchestration-v2/ProviderRuntimeRecoveryService.ts">Provider recovery</a>, lines 1049–1267. <a href="repo/apps/server/src/orchestration-v2/ThreadManagementService.ts">Thread management</a>, lines 580–642 and 1980–2025. <a href="repo/docs/internals/01_architecture.md">Checkpoint and settlement boundary</a>, lines 31–46. <a href="repo/apps/server/src/orchestration-v2/ResourceCleanupService.ts">Resource cleanup</a>, lines 45–135.</li>
+</ol>
+<h3 id="assessment-cross-host-execution">Cross-host execution</h3>
+<p>Linked environments and Workflows are both default-off settings. A source environment forwards an authorized launch to a named peer. The peer runs an ordinary thread in its own project checkout using its own provider configuration. The source environment records a delegated task pointing to the peer thread and follows it to a result. Link and caller permissions limit the forwarded operation. A remote delegation uses the destination project checkout. The separate ordinary-thread launch tool can request a worktree on the destination. <a href="repo/packages/contracts/src/settings.ts">Defaults</a>, lines 1530–1537. <a href="repo/apps/server/src/peer/PeerForwarding.ts">Peer forwarding</a>, lines 117–187 and 251–307. <a href="repo/apps/server/src/peer/RemoteDelegation.ts">Remote delegation</a>, lines 269–424.</p>
+<p>The remote launch precedes the source-side task write. A launch accepted before the source crashes can keep running while the source lacks its task record. Reissuing the same scoped request key can recover the record. When recording fails in a live request, the service attempts to stop the remote thread. Once the relation is durable, the follower retries transient failures and can resume after a source restart. Cancellation can settle locally while the peer is offline, with a stop still owed. This gives Wingman a partner-host dispatch pattern. Fleet-wide task selection, lease transfer, and stale-worker fencing would still need a shared authority. <a href="repo/apps/server/src/peer/RemoteDelegation.ts">Launch and record ordering</a>, lines 363–455. <a href="repo/apps/server/src/peer/RemoteDelegation.ts">Follower and cancellation</a>, lines 744–794 and 940–1045. <a href="repo/apps/server/src/peer/RemoteDelegation.test.ts">Remote recovery test source</a>, lines 1397 and 2732–2809.</p>
+<p>The web client also has optional load balancing for new threads. It scores eligible connected hosts using fresh CPU and memory data plus a client preference weight. The function returns a host choice without reserving capacity. Several clients can therefore select the same host, and the choice does not migrate a running thread. <a href="repo/apps/web/src/hooks/useLoadBalancedEnvironment.ts">Client selection</a>, lines 43–87. <a href="repo/packages/client-runtime/src/load-balancing.ts">Scoring rule</a>, lines 3–37.</p>
+<h3 id="assessment-workflows-schedules-and-handoffs">Workflows, schedules, and handoffs</h3>
+<p>Workflows and scheduled tasks solve different execution problems. A scheduled task starts a prompt from a durable schedule or webhook. A workflow is a versioned TypeScript definition with journaled steps, timers, typed waits, child workflow calls, and optional agent steps. The workflow store records runs, steps, waits, signals, and references. Its concurrency pools admit a bounded number of steps and can return places on pause and reacquire them on resume. A signal can be buffered until its wait opens. The engine can also start agent steps through linked environments. Workflow ownership stays with the initiating server, so a peer running an agent step does not take over the workflow if that server is offline. <a href="repo/apps/server/src/scheduledTasks/ScheduledTaskService.ts">Schedules</a>, lines 915–989, 1289–1340, and 2089–2107. <a href="repo/apps/server/src/workflows/workflow.ts">Workflow primitives</a>, lines 195–236, 481–634, 688–765, and 911–974. <a href="repo/apps/server/src/workflows/WorkflowEngine.ts">Workflow execution</a>, lines 613–721 and 1030–1073. <a href="repo/apps/server/src/workflows/WorkflowAgentLinks.ts">Workflow agent links</a>, lines 196–326. <a href="repo/apps/server/src/persistence/Migrations/110_Workflows.ts">Workflow tables</a>, lines 9–146.</p>
+<p>A representative path is an issue-triggered workflow that starts a coding thread, stores its typed result, and asks a human whether to proceed. The definition can launch a follow-up thread or child workflow after that answer. The issue owner still works in the external tracker. A linked thread or an agent's reported test result does not require independent acceptance. A workflow author can explicitly encode a gate. The base product does not apply that gate to ordinary threads, delegated results, or external issue updates. <a href="repo/apps/server/src/workflows/triggers.ts">Issue and PR triggers</a>, lines 164–185. <a href="repo/apps/server/src/workflows/workflowAgent.ts">Agent step execution</a>. <a href="repo/apps/web/src/components/workflows/WorkflowRunsView.tsx">Workflow run views</a>, lines 85–160. <a href="repo/apps/server/src/issue/IssueService.ts">Issue state changes</a>, lines 774–826.</p>
+<h2 id="assessment-wingman-organization-benchmark">Wingman organization benchmark</h2>
+<p>Judgments use the <a href="../generic/assessments/ASSESSMENT_GUIDE.md">F01–F24 assessment guide</a> and <a href="../generic/purpose.html">Wingman purpose</a>. The implementation paths and ownership boundaries above apply to the rows below. For absent mechanisms, the source scope included server CLI and RPC entry points, project and workflow stores, provider and MCP toolkits, and web and mobile project, issue, workflow, and thread views.</p>
+<div aria-label="Technical comparison table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Verdict</th>
+<th scope="col">Finding and boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F01</td>
+<td>Exact</td>
+<td>App-owned children are independent coding threads, with separate runs and selectable providers.</td>
+</tr>
+<tr>
+<td>F02</td>
+<td>Similar</td>
+<td>Provider instances, model settings, explicit child prompts, and workflow definitions specialize execution. They supply no standing organization role or team membership model.</td>
+</tr>
+<tr>
+<td>F03</td>
+<td>Resembles</td>
+<td>Thread lists and persisted parent-child lineage show execution relationships. No directory maps standing agents to teams and responsibilities.</td>
+</tr>
+<tr>
+<td>F04</td>
+<td>Absent</td>
+<td>CLI, MCP, web, desktop, and mobile provide intake. The inspected server and clients have no Telegram or Butler routing.</td>
+</tr>
+<tr>
+<td>F05</td>
+<td>Similar</td>
+<td>Persistent projects and project selection support existing and new workspaces. The operator or workflow chooses them. No portfolio agent decides intent and routing.</td>
+</tr>
+<tr>
+<td>F06</td>
+<td>Absent</td>
+<td>A workflow can name product and technical stages. The project contract has no per-project leaders or enforced leadership duties.</td>
+</tr>
+<tr>
+<td>F07</td>
+<td>Resembles</td>
+<td>Provider questions, delegated questions, and workflow waits can support discovery. The caller defines the clarification process and decides what kind of research is needed.</td>
+</tr>
+<tr>
+<td>F08</td>
+<td>Resembles</td>
+<td>Prompts, issue bodies, and workflow definitions can express expected outcomes. The native project model does not require scope, scenarios, or a definition of done.</td>
+</tr>
+<tr>
+<td>F09</td>
+<td>Similar</td>
+<td>Issue editing, linked sessions, task delegation, and staged workflow steps support decomposition. Shared backlog state and project task ownership depend on the tracker and configuration.</td>
+</tr>
+<tr>
+<td>F10</td>
+<td>Similar</td>
+<td>Project, issue, and workflow views show execution progress and questions. They do not present a roll-up of project scope, accountable roles, and accepted outcomes.</td>
+</tr>
+<tr>
+<td>F11</td>
+<td>Similar</td>
+<td>Threads support explicit sends, related child conversations, and guest participation. Project rooms with standing team membership are absent.</td>
+</tr>
+<tr>
+<td>F12</td>
+<td>Similar</td>
+<td>Provider approvals and workflow questions support explicit decisions. Role-based management escalation is a workflow authorship choice.</td>
+</tr>
+<tr>
+<td>F13</td>
+<td>Similar</td>
+<td>Project defaults, workspace files, issue links, and workflow definitions retain useful context. No project knowledge lifecycle connects approved directives and superseded decisions.</td>
+</tr>
+<tr>
+<td>F14</td>
+<td>Similar</td>
+<td>Durable threads, runs, attempts, lineage, and provider resume preserve execution context. Standing agent identity and its project obligations remain outside those records.</td>
+</tr>
+<tr>
+<td>F15</td>
+<td>Similar</td>
+<td>Schedules, workflow triggers, and completion wakes support proactive operation. The operator or workflow defines supervision and blocker follow-up.</td>
+</tr>
+<tr>
+<td>F16</td>
+<td>Similar</td>
+<td>Distinct projects and parallel children support concurrent work. Workflow pools bound selected stages. Team capacity and cross-project priority remain external.</td>
+</tr>
+<tr>
+<td>F17</td>
+<td>Similar</td>
+<td>Linked peers can execute child threads and return results. Each environment keeps its own state, with no fleet-wide claim, failover, or common task database.</td>
+</tr>
+<tr>
+<td>F18</td>
+<td>Resembles</td>
+<td>Workflow and thread summaries display run state and required input. They do not give each standing agent's recent, current, and planned assignments.</td>
+</tr>
+<tr>
+<td>F19</td>
+<td>Similar</td>
+<td>A live thread timeline links messages, tools, approvals, and child turns. Its main unit is the thread.</td>
+</tr>
+<tr>
+<td>F20</td>
+<td>Similar</td>
+<td>The coding workspace includes threads, terminal, provider output, diffs and review. A Wingman agent-to-assignment view would need a durable identity link.</td>
+</tr>
+<tr>
+<td>F21</td>
+<td>Exact</td>
+<td>Live RPC projection updates, steering, queued messages, interruption, and stop are implemented. Provider capabilities determine individual controls.</td>
+</tr>
+<tr>
+<td>F22</td>
+<td>Resembles</td>
+<td>Git review, checkpointing, typed step outputs, and scripted human gates support verification. A provider result or workflow end does not enforce Wingman's independent product acceptance.</td>
+</tr>
+<tr>
+<td>F23</td>
+<td>Similar</td>
+<td>A definition can run agents from schedules and external triggers, then wait for decisions. End-to-end organizational autonomy depends on workflows an operator creates.</td>
+</tr>
+<tr>
+<td>F24</td>
+<td>Similar</td>
+<td>Shared provider contracts and capabilities support new harnesses in thread views. A new standing role has no native representation across tracker, team chat, and portfolio views.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="assessment-shared-task-management-benchmark">Shared task-management benchmark</h2>
+<p>These rows apply the <a href="../task-management/purpose.html">T01–T24 task baseline</a> to the same pinned source. The comparison covers native records and their integration with external trackers. Tracker-specific guarantees depend on the deployed tracker and were outside this review.</p>
+<div aria-label="Technical comparison table" class="table-scroll" role="region" tabindex="0"><table>
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Verdict</th>
+<th scope="col">Finding and boundary</th>
+</tr>
+</thead>
+<tbody>
+<tr id="assessment-t01">
+<td>T01</td>
+<td>Similar</td>
+<td>The environment stores stable projects and workspace boundaries. Portfolio goals and project leadership are outside the project record.</td>
+</tr>
+<tr id="assessment-t02">
+<td>T02</td>
+<td>Similar</td>
+<td>Delegations and workflows have stable IDs, status, and results. Their lifecycle starts from a run or definition. Product tickets and outcomes live in external issues or project files.</td>
+</tr>
+<tr id="assessment-t03">
+<td>T03</td>
+<td>Similar</td>
+<td>App-owned children, child workflows, and linked threads preserve ancestry. Canonical ticket hierarchy and follow-up policy depend on the tracker or workflow author.</td>
+</tr>
+<tr id="assessment-t04">
+<td>T04</td>
+<td>Resembles</td>
+<td>Workflow steps, waits, and invokes encode readiness in code. The inspected interface has no editable task dependency graph with a queue and cycle validation.</td>
+</tr>
+<tr id="assessment-t05">
+<td>T05</td>
+<td>Resembles</td>
+<td>Provider instance, creation provenance, thread, run, and attempt are distinct. There is no standing worker identity with project accountability that can transfer across attempts or hosts.</td>
+</tr>
+<tr id="assessment-t06">
+<td>T06</td>
+<td>Exact</td>
+<td>The CLI, RPC, and scoped MCP provide structured commands for project and execution coordination, including launch, delegate, poll, send, and cancel.</td>
+</tr>
+<tr id="assessment-t07">
+<td>T07</td>
+<td>Resembles</td>
+<td>SQLite command receipts and workflow waits have atomic local behavior. There is no native eligible-worker claim on a shared backlog.</td>
+</tr>
+<tr id="assessment-t08">
+<td>T08</td>
+<td>Similar</td>
+<td>Workflow caps and persisted step pools enforce concurrency. They govern named workflow capacity rather than matching available workers to eligible project tickets.</td>
+</tr>
+<tr id="assessment-t09">
+<td>T09</td>
+<td>Similar</td>
+<td>Local and remote child threads support parallel work and durable results. Workflow invocation can wait for a child. An ordinary parent turn and its children can finish separately.</td>
+</tr>
+<tr id="assessment-t10">
+<td>T10</td>
+<td>Similar</td>
+<td>Workspace roots, issue/PR references, Git refs, and checkpoints preserve context. Versioned product specifications and acceptance evidence are left to repository or tracker conventions.</td>
+</tr>
+<tr id="assessment-t11">
+<td>T11</td>
+<td>Similar</td>
+<td>Timeline items, delegated outcomes, and typed workflow outputs persist. A prompt or definition determines whether the worker includes verification and next actions.</td>
+</tr>
+<tr id="assessment-t12">
+<td>T12</td>
+<td>Similar</td>
+<td>Thread sends, wake messages, buffered signals, and reconnect snapshots support follow-up. Shared project rooms and organization-wide notification policy are absent.</td>
+</tr>
+<tr id="assessment-t13">
+<td>T13</td>
+<td>Similar</td>
+<td>Runtime requests and workflow waits represent questions and can pause a run. There is no canonical backlog blocker with accountable resolver and escalation state.</td>
+</tr>
+<tr id="assessment-t14">
+<td>T14</td>
+<td>Absent</td>
+<td>Startup reconciliation and remote followers address execution recovery. The inspected task and workflow mutation paths have no renewable shared task lease or worker replacement authority.</td>
+</tr>
+<tr id="assessment-t15">
+<td>T15</td>
+<td>Similar</td>
+<td>Command IDs, scoped remote request keys, signal IDs, and stop generations guard selected retries and races. These protections do not fence an expired owner of an external ticket.</td>
+</tr>
+<tr id="assessment-t16">
+<td>T16</td>
+<td>Similar</td>
+<td>Provider recovery, durable workflow waits, cancellation, and remote re-follow are present. Remote launch and parent recording have a split-write window.</td>
+</tr>
+<tr id="assessment-t17">
+<td>T17</td>
+<td>Similar</td>
+<td>Peers execute work and return outcomes across hosts, while the originating environment retains its task or workflow state. There is no common cross-host ticket owner or failover authority.</td>
+</tr>
+<tr id="assessment-t18">
+<td>T18</td>
+<td>Similar</td>
+<td>Events, receipts, creation provenance, and workflow history record changes. Replay is bounded and issue changes belong to the upstream tracker.</td>
+</tr>
+<tr id="assessment-t19">
+<td>T19</td>
+<td>Similar</td>
+<td>Web and mobile expose issues, threads and workflow history. The CLI exposes run and wait inspection. Native views do not provide a single project backlog linking claims, blockers and acceptance.</td>
+</tr>
+<tr id="assessment-t20">
+<td>T20</td>
+<td>Resembles</td>
+<td>Issue filters, assignee updates and workflow queues are useful planning inputs. A native project backlog with milestones and iteration controls was absent from the inspected project and workflow model.</td>
+</tr>
+<tr id="assessment-t21">
+<td>T21</td>
+<td>Similar</td>
+<td>A workflow can require a typed human decision before integration and record the answer. Native delegated completion has no mandatory evidence check or independent acceptance stage.</td>
+</tr>
+<tr id="assessment-t22">
+<td>T22</td>
+<td>Similar</td>
+<td>Scope checks, read-only grants, per-thread mode limits, link expiry, and managed policy constrain access. Provider and OS permissions still determine isolation and full-access work can use the host account.</td>
+</tr>
+<tr id="assessment-t23">
+<td>T23</td>
+<td>Similar</td>
+<td>Provider and tracker adapters, MCP toolkits, and workflow definitions offer extension points. A standing-role schema and shared task transition policies are outside the native model.</td>
+</tr>
+<tr id="assessment-t24">
+<td>T24</td>
+<td>Similar</td>
+<td>Host/client separation, CLI operations, and SQLite migrations are implemented. The monorepo, provider dependencies, remote pairing, and opt-in workflow modes add operational surface. Installation and restore were unverified.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="assessment-adoption-and-evidence-limits">Adoption and evidence limits</h2>
+<ul>
+<li><strong>Execution records and delivery.</strong> The most transferable mechanisms are the separate execution identities, transactional intent and outbox, parent-child lineage, and replayable completion delivery. Keep Wingman Tasks authoritative for assignments and review. Attach execution evidence to a task attempt so a provider turn or late result cannot accept it.</li>
+<li><strong>Workspace and remote operations.</strong> The coding workspace and peer model are useful references for inspecting live work, provider approvals, diffs, and results from elsewhere. For a Wingman dispatcher, record the origin-side launch intent before contacting the peer and reconcile both sides by a stable attempt key. Bind cancellation and final results to that attempt. Preserve shared claim authority independently of the peer transport.</li>
+<li><strong>Workflow runtime.</strong> Durable waits, typed questions, workflow pools, and journaled steps are good references for explicit supervision and handoffs. Keep the policy visible when a workflow takes control of review or external writes. The upstream workflow loader imports executable definitions, and active versions may remain required for recovery. <a href="repo/apps/server/src/workflows/WorkflowRuntime.ts">Workflow loader</a>, lines 130–168 and 953–991.</li>
+<li><strong>Maintenance.</strong> The server has useful service boundaries around providers, persistence, and transport. <code>Orchestrator.ts</code> still concentrates many command and recovery semantics. Copying selected behavior entails tracing its Effect layers, schemas, projections, and native provider contracts together. The pinned monorepo and packaged server declare distinct Node toolchain ranges. <a href="repo/package.json">Workspace manifest</a>, lines 76–79. <a href="repo/apps/server/package.json">Server manifest</a>, lines 106–108.</li>
+<li><strong>Test evidence.</strong> Read the source for the command-receipt race, delegated completion delivery, remote wake and cancellation after restart, and workflow signal recovery. These are upstream test cases inspected in source. Live providers, credentials, peer transport, production concurrency, and installation remain unverified. <a href="repo/apps/server/src/orchestration-v2/Orchestrator.receipt-race.test.ts">Receipt race</a>. <a href="repo/apps/server/src/orchestration-v2/DelegatedCompletionDelivery.test.ts">Delivery cases</a>. <a href="repo/apps/server/src/peer/RemoteDelegation.test.ts">Remote cases</a>, lines 972, 1397, and 2770. <a href="repo/apps/server/src/workflows/Workflows.test.ts">Workflow restart case</a>, lines 1205–1247.</li>
+</ul></article><p><a href="assessment/ASSESSMENT.md">Read the Markdown assessment</a></p>
+<footer><p>Wingman Research · Source findings at pinned commits. Read the evidence limits for each project.</p><a href="../index.html">Return to overview <img src="../assets/icons/arrow-right.svg" width="14" height="14" alt=""></a></footer>
+</main></div></body></html>

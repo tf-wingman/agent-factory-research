@@ -1,16 +1,16 @@
 {
   "scope": "All versioned assessment files and unignored additions; links, assets, imports, manifest paths, archived embedded Markdown, symlinks and generic absolute/home/Windows literals. Candidate checkouts are immutable optional inputs under declared repo/ paths. Runtime literals are reviewed individually, not allowed as file dependencies.",
-  "reports_only": false,
+  "reports_only": true,
   "counts": {
-    "files": 320,
-    "text_files": 314,
+    "files": 323,
+    "text_files": 317,
     "path_literals": 918,
-    "markdown": 8888,
-    "html_or_svg": 11276,
+    "markdown": 8953,
+    "html_or_svg": 11370,
     "source_import": 16,
     "binary_files": 6,
     "css": 2,
-    "manifest": 363
+    "manifest": 365
   },
   "reviewed_runtime_literals": [
     {

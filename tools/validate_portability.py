@@ -44,7 +44,8 @@ def file_inventory(root):
 def checkout_roots(root):
     paths = []
     for name in ['checkouts.json', 'task-management/checkouts.json']:
-        for item in json.loads((root / name).read_text())['repositories']:
+        manifest = json.loads((root / name).read_text())
+        for item in manifest['repositories'] + manifest.get('focused', []):
             path = root / item['directory']
             if not path.resolve().is_relative_to(root):
                 raise ValueError(f'Checkout directory escapes repository in {name}')

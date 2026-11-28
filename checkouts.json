@@ -10,6 +10,17 @@
   },
   "repository_count": 49,
   "errors": [],
+  "focused": [
+    {
+      "title": "T3 Code",
+      "url": "https://github.com/pingdotgg/t3code",
+      "directory": "t3code/repo",
+      "assessment": "t3code/assessment/ASSESSMENT.md",
+      "commit": "a2332bc1055e2e2aa8ff86972e18d761bc2bde69",
+      "review_date": "29 NOV 2026",
+      "summary": "Cross-harness delegation, linked execution hosts, durable workflows, and the limits of thread-based coordination."
+    }
+  ],
   "repositories": [
     {
       "repository": "desplega-ai/agent-swarm",

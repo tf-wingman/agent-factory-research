@@ -64,6 +64,7 @@ Code links refer to the pinned local checkout.
 Each study's Markdown profile records GitHub metadata as observed on November 9, 2026, alongside the findings from its pinned technical assessment. Update the profiles and rebuild both inventories together when collecting a new snapshot.
 
 Focused studies can add new upstream source evidence without adding projects to the original 75-checkout comparison.
+The [T3 Code assessment](t3code/index.html) covers cross-harness delegation, remote execution, and durable workflows against both Wingman benchmarks. Its checkout and pinned revision are in the `focused` section of [checkouts.json](checkouts.json).
 The earlier task coordination screening records 17 open-source systems and five restricted alternatives or companions.
 Its revisions, licenses, file hashes and review scopes are in [the evidence index](generic/assessments/agent-task-coordination/EVIDENCE.md).
 The deeper task-management study has 9 complete checkouts and reports, including the communication companions. The earlier screening also considered general-purpose project planners.

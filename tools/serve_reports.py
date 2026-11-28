@@ -82,6 +82,10 @@ def make_server(host, port, directory=ROOT, include_source=False):
     root = Path(directory).resolve()
     manifest = json.loads((root / 'coverage.json').read_text())
     projects = {Path(item['directory']).parts[0] for item in manifest['repositories']}
+    source_manifest = root / 'checkouts.json'
+    if source_manifest.exists():
+        projects.update(Path(item['directory']).parts[0]
+                        for item in json.loads(source_manifest.read_text()).get('focused', []))
     task_manifest = root / 'task-management/checkouts.json'
     task_projects = {item['slug'] for item in json.loads(task_manifest.read_text())['repositories']} if task_manifest.exists() else set()
     handler = partial(ReportHandler, directory=root, projects=projects, task_projects=task_projects,
